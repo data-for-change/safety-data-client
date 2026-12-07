@@ -1,6 +1,7 @@
 
 import { API_URL, API_ANYWAY_URL } from '../utils/globalEnvs';
 import axios from 'axios';
+import { getAnywayCredentials } from '../utils/anywayCredentials';
 
 class AccidentService {
 	apiUrl = API_URL || '';
@@ -15,7 +16,8 @@ class AccidentService {
 			method: 'GET',
 			mode: 'cors', // no-cors, *cors, same-origin
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-			credentials: 'same-origin', // include, *same-origin, omit
+			// login cookie, so the user's grants apply (see getAnywayCredentials)
+			credentials: getAnywayCredentials(window.location.hostname, API_ANYWAY_URL),
 			headers: {
 				'Content-Type': 'application/json',
 			},
@@ -38,7 +40,8 @@ class AccidentService {
 			method: 'GET',
 			mode: 'cors', // no-cors, *cors, same-origin
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-			credentials: 'same-origin', // include, *same-origin, omit
+			// login cookie, so the user's grants apply (see getAnywayCredentials)
+			credentials: getAnywayCredentials(window.location.hostname, API_ANYWAY_URL),
 			headers: {
 				'Content-Type': 'application/json',
 			},
