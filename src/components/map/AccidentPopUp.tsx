@@ -1,13 +1,15 @@
 /* eslint-disable react/jsx-one-expression-per-line */
 /* eslint-disable space-before-blocks */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popup } from 'react-leaflet';
+import { Popup as LeafletPopup } from 'leaflet';
+import { useAccidentCasualties } from '../../hooks/useAccidentCasualties';
 import { Accident } from '../../types';
 
 interface IProps {
   data: Accident,
-  // all casualties of the accident this casualty belongs to (including data)
+  // casualties of the same accident that match the current filters (including data)
   casualties?: Accident[],
   language: string
 }
@@ -21,31 +23,54 @@ const casualtyText = (c: Accident) => [
   c.population_type_hebrew,
 ].filter((v) => v !== undefined && v !== null && v !== '').join(', ');
 
+const pStyle = {
+  color: '#004ba0',
+};
+
+/** Who: one line for a single casualty, or a numbered list of all casualties. */
+const CasualtiesList: React.FC<{ x: Accident, casualties?: Accident[], onChange: () => void }> = (
+  ({ x, casualties, onChange }) => {
+    const { t } = useTranslation();
+    // casualties that match the current sidebar filters (already loaded for the map)
+    const filtered = (casualties && casualties.length > 0) ? casualties : [x];
+    // all injured casualties of the accident, loaded when the popup opens
+    const all = useAccidentCasualties(x);
+    const list = all ?? filtered;
+    const filteredIds = new Set(filtered.map((c) => c._id));
+    // mark casualties that match the filters only when the list has others too
+    const markFiltered = list.some((c) => !filteredIds.has(c._id));
+
+    // the popup doesn't resize itself when its content changes
+    useEffect(() => { onChange(); }, [list.length]);
+
+    if (list.length === 1) {
+      return <div><span style={pStyle}>{t('Who')}: </span>{casualtyText(list[0])}</div>;
+    }
+    return (
+      <div>
+        <span style={pStyle}>{t('casualties')} ({list.length}): </span>
+        <ol style={{ margin: 0, paddingInlineStart: '20px' }}>
+          {list.map((c) => (
+            <li key={c._id} style={markFiltered && filteredIds.has(c._id) ? { fontWeight: 'bold' } : undefined}>
+              {casualtyText(c)}
+            </li>
+          ))}
+        </ol>
+        {markFiltered && <div style={{ fontSize: '12px' }}>{t('BoldMatchesFilter')}</div>}
+      </div>
+    );
+  });
+
 const AccidentsPopUp: React.FC<IProps> = (({ data: x, casualties, language }) => {
-  const pStyle = {
-    color: '#004ba0',
-  };
   const { t } = useTranslation();
-  const allCasualties = (casualties && casualties.length > 0) ? casualties : [x];
+  const popupRef = useRef<LeafletPopup>(null);
+  const updatePopup = () => { popupRef.current?.update(); };
   if (x.injured_type_hebrew !== undefined) {
     return (
-      <Popup>
+      <Popup ref={popupRef}>
         <div style={{fontSize: '14px'}} className={`text${language}`}>
           <div><span style={pStyle}>{t('When')}: </span>{x.accident_timestamp.slice(0, 16)}, {x.day_in_week_hebrew}, {x.day_night_hebrew}</div>
-          {allCasualties.length === 1 ? (
-            <div><span style={pStyle}>{t('Who')}: </span>{casualtyText(x)}</div>
-          ) : (
-            <div>
-              <span style={pStyle}>{t('casualties')} ({allCasualties.length}): </span>
-              <ol style={{ margin: 0, paddingInlineStart: '20px' }}>
-                {allCasualties.map((c) => (
-                  <li key={c._id} style={c._id === x._id ? { fontWeight: 'bold' } : undefined}>
-                    {casualtyText(c)}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+          <CasualtiesList x={x} casualties={casualties} onChange={updatePopup} />
           <div><span style={pStyle}>{t('Where')}: </span> 
             {x.accident_yishuv_name ? `${x.accident_yishuv_name}, ` : ''}
             {x.street1_hebrew ? `${x.street1_hebrew}, ` : ''}

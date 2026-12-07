@@ -233,6 +233,7 @@
 	"total": "Total",
 	"in-region": "In The Region",
 	"casualties": "Casualties",
+	"BoldMatchesFilter": "Bold: matches the current filters",
 	"killed": "Killed",
 	"severely-injured": "Severely-injured",
 	"by-years": "By Years",

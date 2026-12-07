@@ -34,3 +34,32 @@ export const groupCasualtiesByAccident = (rows: Accident[]): Map<string, Acciden
   });
   return groups;
 };
+
+/**
+ * Severity filter values to use when loading all casualties of one accident
+ * for the map popup: killed and severely injured always; moderately injured
+ * only when the moderate option is enabled (it is enabled only when a city is
+ * selected), same rule as the sidebar filter.
+ * Values are taken from the severity filter options, in their order:
+ * [killed, severely injured, moderately injured].
+ */
+export const getPopupSeverityValues = (
+  severityOptions: { filters: number[], disabled?: boolean }[],
+): number[] => severityOptions
+  .filter((opt, index) => index < 2 || (index === 2 && !opt.disabled))
+  .flatMap((opt) => opt.filters);
+
+/**
+ * Query string for /involved that returns all casualties of the accident of x
+ * with the given severities, or null if x has no accident id (older server).
+ * accident_id is unique per provider and year, so all three are sent.
+ */
+export const buildAccidentCasualtiesQuery = (x: Accident, severityValues: number[]): string | null => {
+  if (x.accident_id === undefined || x.accident_id === null
+    || x.provider_code === undefined || x.provider_code === null) {
+    return null;
+  }
+  let query = `?sy=${x.accident_year}&ey=${x.accident_year}&pc=${x.provider_code}&aid=${x.accident_id}`;
+  if (severityValues.length > 0) query += `&sev=${severityValues.join(',')}`;
+  return query;
+};

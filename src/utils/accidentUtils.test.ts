@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Accident } from '../types';
-import { getAccidentKey, groupCasualtiesByAccident } from './accidentUtils';
+import {
+  buildAccidentCasualtiesQuery, getAccidentKey, getPopupSeverityValues, groupCasualtiesByAccident,
+} from './accidentUtils';
 
 const row = (overrides: Partial<Accident>): Accident => ({
   _id: 1,
@@ -36,5 +38,29 @@ describe('groupCasualtiesByAccident', () => {
   it('keeps every casualty separate when the server sends no accident id', () => {
     const groups = groupCasualtiesByAccident([row({ _id: 1 }), row({ _id: 2 })]);
     expect(groups.size).toBe(2);
+  });
+});
+
+describe('getPopupSeverityValues', () => {
+  const options = (moderateDisabled: boolean) => [
+    { filters: [111], checked: true },
+    { filters: [1194], checked: false },
+    { filters: [108], checked: false, disabled: moderateDisabled },
+  ];
+  it('always includes killed and severely injured, whatever is checked', () => {
+    expect(getPopupSeverityValues(options(true))).toEqual([111, 1194]);
+  });
+  it('includes moderately injured only when that option is enabled (city selected)', () => {
+    expect(getPopupSeverityValues(options(false))).toEqual([111, 1194, 108]);
+  });
+});
+
+describe('buildAccidentCasualtiesQuery', () => {
+  it('filters by year, provider, accident id and severity', () => {
+    expect(buildAccidentCasualtiesQuery(row({ accident_id: 55, provider_code: 1 }), [111, 1194]))
+      .toBe('?sy=2023&ey=2023&pc=1&aid=55&sev=111,1194');
+  });
+  it('returns null when the server sent no accident id', () => {
+    expect(buildAccidentCasualtiesQuery(row({}), [111])).toBeNull();
   });
 });
