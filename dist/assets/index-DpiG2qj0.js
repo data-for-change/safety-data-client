@@ -1,4 +1,4 @@
-import{r as L,u as Ce,c as Re,j as oe}from"./index-vUBWwYpD.js";const dt=L.forwardRef(({bsPrefix:e,className:o,striped:t,bordered:n,borderless:i,hover:r,size:l,variant:u,responsive:a,...g},c)=>{const p=Ce(e,"table"),d=Re(o,p,u&&`${p}-${u}`,l&&`${p}-${l}`,t&&`${p}-${typeof t=="string"?`striped-${t}`:"striped"}`,n&&`${p}-bordered`,i&&`${p}-borderless`,r&&`${p}-hover`),s=oe.jsx("table",{...g,className:d,ref:c});if(a){let f=`${p}-responsive`;return typeof a=="string"&&(f=`${f}-${a}`),oe.jsx("div",{className:f,children:s})}return s});/**
+import{r as L,u as Ce,c as Re,j as oe}from"./index-CbxCf-8x.js";const dt=L.forwardRef(({bsPrefix:e,className:o,striped:t,bordered:n,borderless:i,hover:r,size:l,variant:u,responsive:a,...g},c)=>{const p=Ce(e,"table"),d=Re(o,p,u&&`${p}-${u}`,l&&`${p}-${l}`,t&&`${p}-${typeof t=="string"?`striped-${t}`:"striped"}`,n&&`${p}-bordered`,i&&`${p}-borderless`,r&&`${p}-hover`),s=oe.jsx("table",{...g,className:d,ref:c});if(a){let f=`${p}-responsive`;return typeof a=="string"&&(f=`${f}-${a}`),oe.jsx("div",{className:f,children:s})}return s});/**
    * table-core
    *
    * Copyright (c) TanStack
