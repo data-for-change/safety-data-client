@@ -1,5 +1,7 @@
 export interface Accident {
     _id: number;
+    accident_id?: number;
+    provider_code?: number;
     latitude: number;
     longitude: number;
     accident_year: string;

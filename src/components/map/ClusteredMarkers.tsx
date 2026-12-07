@@ -19,6 +19,7 @@ const ClusteredMarkers: React.FC = observer(() => {
               key={cluster[0].key}
               position={cluster[0].position}
               data={cluster[0].data}
+              casualties={cluster[0].casualties}
               language={cluster[0].language}
               colorBy={cluster[0].colorBy}
               markerIconsType={cluster[0].markerIconsType}
@@ -32,6 +33,7 @@ const ClusteredMarkers: React.FC = observer(() => {
               key={`${cluster[0].key}-${i}`}
               position={position}
               data={cluster[i].data}
+              casualties={cluster[i].casualties}
               language={cluster[i].language}
               colorBy={cluster[i].colorBy}
               markerIconsType={cluster[i].markerIconsType}

@@ -85,13 +85,14 @@ const getEmptyIcon = (color: string, isAccuratePos: boolean) => {
 
 interface IProps {
   data: Accident,
+  casualties?: Accident[],
   position: LatLngExpression;
   language: string,
   colorBy : string,
   markerIconsType: string,
 }
 const MarkerSvg: React.FC<IProps> = (({
-  data, position, language, colorBy, markerIconsType,
+  data, casualties, position, language, colorBy, markerIconsType,
 }) => {
   //const lPoint = new L.LatLng(data.latitude, data.longitude);
   const color = getColors(colorBy, data);
@@ -108,7 +109,7 @@ const MarkerSvg: React.FC<IProps> = (({
       // @ts-ignore to allow custom props in Marker options
       severity={severity}
     >
-      <AccidentPopUp data={data} language={language} />
+      <AccidentPopUp data={data} casualties={casualties} language={language} />
     </Marker>
   );
 });

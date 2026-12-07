@@ -5,6 +5,7 @@ import { BBoxType, Accident } from "../types";
 import { useSelector } from "react-redux";
 import { selectDataAllInjuries } from "../stores/casualty/casualtySlice";
 import type { RootState } from "../stores/types";
+import { getAccidentKey, groupCasualtiesByAccident } from "../utils/accidentUtils";
 
 export const useAccidentMarkers = () => {
   const { filterStore, mapStore } = useStore();
@@ -22,7 +23,11 @@ export const useAccidentMarkers = () => {
     reactMarkers = toJS(dataAllInjuries);
   }
 
-  return (!Array.isArray(reactMarkers)) ? [] : reactMarkers
+  if (!Array.isArray(reactMarkers)) return [];
+  // all casualties of the same accident, so each marker's popup can list them
+  const casualtiesByAccident = groupCasualtiesByAccident(reactMarkers as Accident[]);
+
+  return reactMarkers
     .map((x: Accident) => {
       try {
         const latitude = x.latitude !== null && !isNaN(Number(x.latitude))
@@ -36,6 +41,7 @@ export const useAccidentMarkers = () => {
             key: `marker-${x._id}`,
             position: [latitude, longitude] as LatLngTuple,
             data: x,
+            casualties: casualtiesByAccident.get(getAccidentKey(x)) ?? [x],
             language: language,
             colorBy: markerColorType,
             markerIconsType,
