@@ -16,15 +16,19 @@ class AccidentService {
 			method: 'GET',
 			mode: 'cors', // no-cors, *cors, same-origin
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-			// login cookie, so the user's grants apply (see getAnywayCredentials)
-			credentials: getAnywayCredentials(window.location.hostname, API_ANYWAY_URL),
+			// login cookie (only from our sites / local dev), so the user's grants apply - see getAnywayCredentials
+			credentials: getAnywayCredentials(window.location.href, API_ANYWAY_URL),
 			headers: {
 				'Content-Type': 'application/json',
 			},
 			redirect: 'follow', // manual, *follow, error
 			referrerPolicy: 'no-referrer', // no-referrer, *client
+		}).catch((error) => {
+			// network or CORS error: return no data, like an HTTP error, instead of throwing
+			console.error(`Failed to fetch ${url}:`, error);
+			return null;
 		});
-		if (!response.ok) {
+		if (!response || !response.ok) {
 			return [];
 		}
 		return await response.json(); // parses JSON response into native JavaScript objects
@@ -40,15 +44,19 @@ class AccidentService {
 			method: 'GET',
 			mode: 'cors', // no-cors, *cors, same-origin
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-			// login cookie, so the user's grants apply (see getAnywayCredentials)
-			credentials: getAnywayCredentials(window.location.hostname, API_ANYWAY_URL),
+			// login cookie (only from our sites / local dev), so the user's grants apply - see getAnywayCredentials
+			credentials: getAnywayCredentials(window.location.href, API_ANYWAY_URL),
 			headers: {
 				'Content-Type': 'application/json',
 			},
 			redirect: 'follow', // manual, *follow, error
 			referrerPolicy: 'no-referrer', // no-referrer, *client
+		}).catch((error) => {
+			// network or CORS error: return no data, like an HTTP error, instead of throwing
+			console.error(`Failed to fetch ${url}:`, error);
+			return null;
 		});
-		if (!response.ok) {
+		if (!response || !response.ok) {
 			return [];
 		}
 		return response.json(); // parses JSON response into native JavaScript objects
