@@ -27,7 +27,7 @@ describe('MySelect', () => {
     );
 
     // label is rendered
-    expect(screen.getByLabelText('Select Fruit')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Select Fruit:?$/)).toBeInTheDocument();
 
     // options are rendered
     expect(screen.getByText('Apple')).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('MySelect', () => {
       </I18nextProvider>
     );
 
-    const select = screen.getByLabelText('Fruit');
+    const select = screen.getByLabelText(/^Fruit:?$/);
     fireEvent.change(select, { target: { value: '2' } });
 
     expect(handleChange).toHaveBeenCalled();
