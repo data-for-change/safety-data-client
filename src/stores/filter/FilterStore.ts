@@ -22,6 +22,7 @@ import { getCitiesNames, padDataYearsWith0, createFilterQureyByGroup, getfilterB
     createFilterQureyByCityPop, getfilterDatasource, 
     loadAreaPolygon} from '../../utils';
 import { getQueryParamValues } from '../../utils/queryStringUtils';
+import { getPopupSeverityValues } from '../../utils/accidentUtils';
 import AccidentService from '../../services/AccidentService';
 import CityService from '../../services/CityService';
 import logger from '../../services/logger';
@@ -97,6 +98,7 @@ class FilterStore implements IFilterStore  {
       this.appInitialized = false;
       // Reaction to city changes (severity store handles moderate-option disabling)
       this.severityStore.updateModerateDisabledState(this.locationStore.cities.arrValues);
+      this.popupSeverityValues = getPopupSeverityValues(this.severityStore.injurySeverity.arrTypes);
       reaction(
          () => this.locationStore.cities.arrValues,
          () => this.severityStore.updateModerateDisabledState(this.locationStore.cities.arrValues)
@@ -105,6 +107,9 @@ class FilterStore implements IFilterStore  {
 
    rootStore: RootStore;
    severityStore: SeverityFilterStore;
+   // severities the map popup loads for an accident, fixed at the last submit
+   // (moderate only if a city was selected then)
+   popupSeverityValues: number[] = [];
    locationStore: LocationFilterStore;
 
    get casualtiesNames() {
@@ -655,6 +660,7 @@ class FilterStore implements IFilterStore  {
 
    @action
    submitFilter = () => {
+      this.popupSeverityValues = getPopupSeverityValues(this.severityStore.injurySeverity.arrTypes);
       // this.setMarkersLoadStep(0);
       if (this.rootStore.localDbFilterStroe.useLocalDb === 2) {
          //this.submitMainDataFilterLocalDb();

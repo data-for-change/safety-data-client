@@ -16,6 +16,7 @@ const AccidentsMarkers: FC = observer(() => {
           key={marker.key}
           position={marker.position}
           data={marker.data}
+          casualties={marker.casualties}
           language={marker.language}
           colorBy={marker.colorBy}
           markerIconsType={marker.markerIconsType}
