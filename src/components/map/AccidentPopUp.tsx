@@ -1,10 +1,12 @@
 /* eslint-disable react/jsx-one-expression-per-line */
 /* eslint-disable space-before-blocks */
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popup } from 'react-leaflet';
 import { Popup as LeafletPopup } from 'leaflet';
+import { observer } from 'mobx-react';
 import { useAccidentCasualties } from '../../hooks/useAccidentCasualties';
+import { mergeCasualties } from '../../utils/accidentUtils';
 import { Accident } from '../../types';
 
 interface IProps {
@@ -28,20 +30,21 @@ const pStyle = {
 };
 
 /** Who: one line for a single casualty, or a numbered list of all casualties. */
-const CasualtiesList: React.FC<{ x: Accident, casualties?: Accident[], onChange: () => void }> = (
+const CasualtiesList: React.FC<{ x: Accident, casualties?: Accident[], onChange: () => void }> = observer(
   ({ x, casualties, onChange }) => {
     const { t } = useTranslation();
-    // casualties that match the current sidebar filters (already loaded for the map)
+    // casualties that match the current filters (already loaded for the map)
     const filtered = (casualties && casualties.length > 0) ? casualties : [x];
     // all injured casualties of the accident, loaded when the popup opens
     const all = useAccidentCasualties(x);
-    const list = all ?? filtered;
+    const list = all ? mergeCasualties(all, filtered) : filtered;
     const filteredIds = new Set(filtered.map((c) => c._id));
     // mark casualties that match the filters only when the list has others too
     const markFiltered = list.some((c) => !filteredIds.has(c._id));
 
     // the popup doesn't resize itself when its content changes
-    useEffect(() => { onChange(); }, [list.length]);
+    const contentKey = `${list.map((c) => c._id).join(',')}|${markFiltered}`;
+    useEffect(() => { onChange(); }, [contentKey, onChange]);
 
     if (list.length === 1) {
       return <div><span style={pStyle}>{t('Who')}: </span>{casualtyText(list[0])}</div>;
@@ -64,7 +67,7 @@ const CasualtiesList: React.FC<{ x: Accident, casualties?: Accident[], onChange:
 const AccidentsPopUp: React.FC<IProps> = (({ data: x, casualties, language }) => {
   const { t } = useTranslation();
   const popupRef = useRef<LeafletPopup>(null);
-  const updatePopup = () => { popupRef.current?.update(); };
+  const updatePopup = useCallback(() => { popupRef.current?.update(); }, []);
   if (x.injured_type_hebrew !== undefined) {
     return (
       <Popup ref={popupRef}>

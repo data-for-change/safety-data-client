@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Accident } from '../types';
 import {
   buildAccidentCasualtiesQuery, getAccidentKey, getPopupSeverityValues, groupCasualtiesByAccident,
+  mergeCasualties,
 } from './accidentUtils';
 
 const row = (overrides: Partial<Accident>): Accident => ({
@@ -62,5 +63,13 @@ describe('buildAccidentCasualtiesQuery', () => {
   });
   it('returns null when the server sent no accident id', () => {
     expect(buildAccidentCasualtiesQuery(row({}), [111])).toBeNull();
+  });
+});
+
+describe('mergeCasualties', () => {
+  it('adds casualties from the map that the loaded list lacks, most severe first', () => {
+    const loaded = [row({ _id: 1, injury_severity_hebrew: 'פצוע קשה' })];
+    const onMap = [row({ _id: 1 }), row({ _id: 2, injury_severity_hebrew: 'הרוג' })];
+    expect(mergeCasualties(loaded, onMap).map((x) => x._id)).toEqual([2, 1]);
   });
 });

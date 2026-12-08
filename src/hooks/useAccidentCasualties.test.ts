@@ -1,25 +1,30 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Accident } from '../types';
-import { useAccidentCasualties } from './useAccidentCasualties';
+import { clearAccidentCasualtiesCache, useAccidentCasualties } from './useAccidentCasualties';
 
 const fetchGetList = vi.hoisted(() => vi.fn());
 vi.mock('../services/AccidentService', () => ({ default: { fetchGetList } }));
-vi.mock('../stores/storeConfig', () => ({
-  useStore: () => ({
-    filterStore: {
-      injurySeverity: {
-        arrTypes: [{ filters: [111] }, { filters: [1194] }, { filters: [108], disabled: true }],
-      },
+const store = vi.hoisted(() => ({
+  filterStore: {
+    popupSeverityValues: [111, 1194] as number[],
+    injurySeverity: {
+      arrTypes: [{ filters: [111] }, { filters: [1194] }, { filters: [108], disabled: false }],
     },
-  }),
+  },
 }));
+vi.mock('../stores/storeConfig', () => ({ useStore: () => store }));
 
 const row = (overrides: Partial<Accident>): Accident => ({
   _id: 1, accident_year: '2023', accident_id: 9, provider_code: 1, injury_severity_hebrew: 'פצוע קשה', ...overrides,
 } as Accident);
 
 describe('useAccidentCasualties', () => {
+  beforeEach(() => {
+    clearAccidentCasualtiesCache();
+    fetchGetList.mockReset();
+  });
+
   it('loads all casualties of the accident once, most severe first', async () => {
     fetchGetList.mockResolvedValue({
       data: [row({ _id: 1 }), row({ _id: 2, injury_severity_hebrew: 'הרוג' })],
@@ -29,14 +34,35 @@ describe('useAccidentCasualties', () => {
     expect(result.current!.map((x) => x._id)).toEqual([2, 1]);
     expect(fetchGetList).toHaveBeenCalledWith('?sy=2023&ey=2023&pc=1&aid=9&sev=111,1194', 'main');
 
-    // reopening the popup uses the cache
+    // another popup of the same accident uses the cache
     const again = renderHook(() => useAccidentCasualties(row({ _id: 2 })));
     expect(again.result.current).toHaveLength(2);
     expect(fetchGetList).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the severities fixed at the last submit, not the live sidebar', () => {
+    fetchGetList.mockReturnValue(new Promise(() => {}));
+    // the sidebar now allows moderate, but the last submit didn't
+    renderHook(() => useAccidentCasualties(row({})));
+    expect(fetchGetList.mock.calls[0][0]).toContain('&sev=111,1194');
+  });
+
+  it('never shows the previous accident list when the popup is reused for another accident', async () => {
+    fetchGetList.mockResolvedValueOnce({ data: [row({ _id: 1 }), row({ _id: 2 })] });
+    const { result, rerender } = renderHook(({ x }) => useAccidentCasualties(x), {
+      initialProps: { x: row({ _id: 1 }) },
+    });
+    await waitFor(() => expect(result.current).toHaveLength(2));
+
+    // the next accident's load fails
+    fetchGetList.mockResolvedValueOnce([]);
+    rerender({ x: row({ _id: 5, accident_id: 77 }) });
+    expect(result.current).toBeNull();
+    await waitFor(() => expect(fetchGetList).toHaveBeenCalledTimes(2));
+    expect(result.current).toBeNull();
+  });
+
   it('does not fetch when the server sent no accident id', () => {
-    fetchGetList.mockClear();
     const { result } = renderHook(() => useAccidentCasualties(row({ accident_id: undefined })));
     expect(result.current).toBeNull();
     expect(fetchGetList).not.toHaveBeenCalled();

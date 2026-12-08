@@ -70,4 +70,14 @@ describe('AccidentPopUp', () => {
     expect(screen.getAllByRole('listitem').every((li) => li.style.fontWeight === '')).toBe(true);
     expect(screen.queryByText('BoldMatchesFilter')).toBeNull();
   });
+
+  it('keeps the clicked casualty even if the loaded list lacks it', () => {
+    const severe = casualty({ _id: 1, injury_severity_hebrew: 'פצוע קשה' });
+    const moderate = casualty({ _id: 2, injury_severity_hebrew: 'פצוע בינוני' });
+    // loaded without moderate, but the map has the moderate casualty
+    mockAll.value = [severe];
+    render(<AccidentPopUp data={moderate} casualties={[moderate]} language="he" />);
+    expect(screen.getByText('casualties (2):', { exact: false })).toBeTruthy();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
 });

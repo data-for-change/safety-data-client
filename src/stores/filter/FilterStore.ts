@@ -14,6 +14,7 @@ import GroupMap, { initGroup2Map } from './GroupMap';
 import { getCitiesNames, padDataYearsWith0, createFilterQureyByGroup, getfilterBounds,
     createFilterQureyByCityPop, getRoadSegments, getfilterDatasource } from '../../utils/FilterUtils';
 import { getQueryParamValues } from '../../utils/queryStringUtils';
+import { getPopupSeverityValues } from '../../utils/accidentUtils';
 import AccidentService from '../../services/AccidentService';
 import CityService from '../../services/CityService';
 import logger from '../../services/logger';
@@ -98,6 +99,7 @@ class FilterStore implements IFilterStore  {
       this.appInitialized = false;
       // Reaction to city changes
       this.updateModerateDisabledState();
+      this.popupSeverityValues = getPopupSeverityValues(this.injurySeverity.arrTypes);
       reaction(
          () => this.cities.arrValues,
          () => this.updateModerateDisabledState()
@@ -136,6 +138,9 @@ class FilterStore implements IFilterStore  {
    // ///////////////////////////////////////////////////////////////////////////////////////////////
    @observable
    injurySeverity: IColumnFilter
+   // severities the map popup loads for an accident, fixed at the last submit
+   // (moderate only if a city was selected then)
+   popupSeverityValues: number[] = [];
 
    @action
    updateInjurySeverity = (aType: number, val: boolean) => {
@@ -712,6 +717,7 @@ class FilterStore implements IFilterStore  {
 
    @action
    submitFilter = () => {
+      this.popupSeverityValues = getPopupSeverityValues(this.injurySeverity.arrTypes);
       // this.setMarkersLoadStep(0);
       if (this.rootStore.localDbFilterStroe.useLocalDb === 2) {
          //this.submitMainDataFilterLocalDb();

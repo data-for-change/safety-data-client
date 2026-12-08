@@ -35,6 +35,21 @@ export const groupCasualtiesByAccident = (rows: Accident[]): Map<string, Acciden
   return groups;
 };
 
+/** Sort casualties by severity: killed first, then severely injured, then the rest. */
+export const sortBySeverity = (rows: Accident[]): Accident[] => [...rows].sort(
+  (a, b) => getNumSeverity(a.injury_severity_hebrew) - getNumSeverity(b.injury_severity_hebrew),
+);
+
+/**
+ * All casualties of an accident loaded from the server, plus any casualty already
+ * on the map that the server list lacks (e.g. loaded with other severities),
+ * so the clicked casualty is never missing from its own popup.
+ */
+export const mergeCasualties = (loaded: Accident[], onMap: Accident[]): Accident[] => {
+  const ids = new Set(loaded.map((c) => c._id));
+  return sortBySeverity([...loaded, ...onMap.filter((c) => !ids.has(c._id))]);
+};
+
 /**
  * Severity filter values to use when loading all casualties of one accident
  * for the map popup: killed and severely injured always; moderately injured
