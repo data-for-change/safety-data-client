@@ -54,6 +54,10 @@ describe('getPopupSeverityValues', () => {
   it('includes moderately injured only when that option is enabled (city selected)', () => {
     expect(getPopupSeverityValues(options(false))).toEqual([111, 1194, 108]);
   });
+  it('does not depend on the order of the options', () => {
+    const [killed, severe, moderate] = options(true);
+    expect(getPopupSeverityValues([moderate, severe, killed])).toEqual([1194, 111]);
+  });
 });
 
 describe('buildAccidentCasualtiesQuery', () => {

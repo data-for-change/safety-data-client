@@ -52,16 +52,15 @@ export const mergeCasualties = (loaded: Accident[], onMap: Accident[]): Accident
 
 /**
  * Severity filter values to use when loading all casualties of one accident
- * for the map popup: killed and severely injured always; moderately injured
- * only when the moderate option is enabled (it is enabled only when a city is
- * selected), same rule as the sidebar filter.
- * Values are taken from the severity filter options, in their order:
- * [killed, severely injured, moderately injured].
+ * for the map popup: every severity option of the sidebar that isn't disabled,
+ * whether checked or not. Killed and severely injured are never disabled;
+ * moderately injured is disabled unless a city is selected (same rule as the
+ * sidebar filter).
  */
 export const getPopupSeverityValues = (
   severityOptions: { filters: number[], disabled?: boolean }[],
 ): number[] => severityOptions
-  .filter((opt, index) => index < 2 || (index === 2 && !opt.disabled))
+  .filter((opt) => !opt.disabled)
   .flatMap((opt) => opt.filters);
 
 /**
